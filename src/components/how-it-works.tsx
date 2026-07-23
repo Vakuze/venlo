@@ -48,7 +48,7 @@ export function HowItWorks() {
             return (
               <div
                 key={item.step}
-                className="relative flex flex-col items-center text-center"
+                className="relative flex flex-col items-center text-center bg-#452dfa"
               >
                 {/* Connector Line (hidden on last item) */}
                 {index < steps.length - 1 && (

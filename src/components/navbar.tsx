@@ -1,32 +1,54 @@
-"use client"
+'use client'
 
-import { useState } from "react"
-import Image from "next/image"
-import Link from "next/link"
-import { Menu, X } from "lucide-react"
-import { Button } from "@/components/ui/button"
+import { useState, useEffect } from 'react'
+import Image from 'next/image'
+import Link from 'next/link'
+import { useRouter } from 'next/navigation'
+import { Menu, X } from 'lucide-react'
+import { Button } from '@/components/ui/button'
+import { createClient } from '@/lib/supabase/client'
+import type { User } from '@supabase/supabase-js'
 
 const navLinks = [
-  { href: "#browse", label: "Browse venues" },
-  { href: "#list", label: "List your space" },
-  { href: "#how-it-works", label: "How it works" },
-  { href: "#why-venlo", label: "Why Venlo" },
+  { href: '/venues', label: 'Browse venues' },
+  { href: '/#list', label: 'List your space' },
+  { href: '/#how-it-works', label: 'How it works' },
+  { href: '/#why-venlo', label: 'Why Venlo' },
 ]
 
 export function Navbar() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
+  const [user, setUser] = useState<User | null>(null)
+  const router = useRouter()
+  const supabase = createClient()
+
+  useEffect(() => {
+    supabase.auth.getUser().then(({ data: { user } }) => setUser(user))
+
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((_, session) => {
+      setUser(session?.user ?? null)
+    })
+
+    return () => subscription.unsubscribe()
+  }, [])
+
+  async function handleLogout() {
+    await supabase.auth.signOut()
+    router.push('/')
+    router.refresh()
+  }
 
   return (
-    <header className="sticky top-0 z-50 w-full bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60 border-b border-border">
+    <header className="sticky top-0 z-50 w-full bg-background/95 backdrop-blur supports-backdrop-filter:bg-background/60 border-b border-border">
       <nav className="mx-auto flex max-w-7xl items-center justify-between px-4 py-4 lg:px-8">
         {/* Logo */}
         <Link href="/" className="flex items-center gap-2">
           <Image
-            src="/images/venlo-logo.png"
+            src="/images/venlo_logo.png"
             alt="Venlo"
             width={100}
             height={40}
-            className="h-8 w-auto"
+            className="h-15 w-auto"
             priority
           />
         </Link>
@@ -37,7 +59,7 @@ export function Navbar() {
             <Link
               key={link.href}
               href={link.href}
-              className="text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
+              className="text-sm font-medium text-muted-foreground transition-all duration-300 hover:text-foreground hover:scale-105 hover:-translate-y-0.5"
             >
               {link.label}
             </Link>
@@ -46,12 +68,33 @@ export function Navbar() {
 
         {/* Desktop Auth Buttons */}
         <div className="hidden lg:flex lg:items-center lg:gap-3">
-          <Button variant="ghost" size="sm">
-            Log in
-          </Button>
-          <Button size="sm" className="bg-[#452dfa] hover:bg-[#3b26d4] text-white">
-            Sign up
-          </Button>
+          {user ? (
+            <>
+              <Link href="/dashboard">
+                <Button variant="ghost" size="sm">My account</Button>
+              </Link>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => void handleLogout()}
+              >
+                Log out
+              </Button>
+            </>
+          ) : (
+            <>
+              <Link href="/Login">
+                <Button variant="ghost" size="sm" className="hover:bg-[#9940e3]/10">
+                  Log in
+                </Button>
+              </Link>
+              <Link href="/Signup">
+                <Button size="sm" className="bg-[#711db5] hover:bg-[#9940e3] text-white">
+                  Sign up
+                </Button>
+              </Link>
+            </>
+          )}
         </div>
 
         {/* Mobile Menu Button */}
@@ -59,7 +102,7 @@ export function Navbar() {
           type="button"
           className="lg:hidden p-2 -m-2"
           onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-          aria-label={mobileMenuOpen ? "Close menu" : "Open menu"}
+          aria-label={mobileMenuOpen ? 'Close menu' : 'Open menu'}
         >
           {mobileMenuOpen ? (
             <X className="h-6 w-6 text-foreground" />
@@ -84,10 +127,35 @@ export function Navbar() {
               </Link>
             ))}
             <div className="flex flex-col gap-2 pt-4 border-t border-border">
-              <Button variant="ghost" className="justify-start">
-                Log in
-              </Button>
-              <Button className="justify-start">Sign up</Button>
+              {user ? (
+                <>
+                  <Link href="/dashboard" onClick={() => setMobileMenuOpen(false)}>
+                    <Button variant="outline" className="w-full justify-start">
+                      My account
+                    </Button>
+                  </Link>
+                  <Button
+                    variant="ghost"
+                    className="w-full justify-start"
+                    onClick={() => { setMobileMenuOpen(false); void handleLogout() }}
+                  >
+                    Log out
+                  </Button>
+                </>
+              ) : (
+                <>
+                  <Link href="/Login" onClick={() => setMobileMenuOpen(false)}>
+                    <Button variant="ghost" className="w-full justify-start hover:bg-[#BD84EB] text-white">
+                      Log in
+                    </Button>
+                  </Link>
+                  <Link href="/Signup" onClick={() => setMobileMenuOpen(false)}>
+                    <Button className="w-full justify-start bg-[#711db5] hover:bg-[#BD84EB] text-white">
+                      Sign up
+                    </Button>
+                  </Link>
+                </>
+              )}
             </div>
           </div>
         </div>

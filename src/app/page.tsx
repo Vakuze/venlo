@@ -13,14 +13,28 @@ export default function Home() {
   return (
     <main className="min-h-screen">
       <Navbar />
+
       <Hero />
-      <FeaturedVenues />
-      <Categories />
-      <HowItWorks />
-      <FreeToUse />
-      <HostSection />
-      <TrustSection />
-      <Testimonials />
+
+      <section id="browse">
+        <FeaturedVenues />
+        <Categories />
+      </section>
+
+      <section id="how-it-works">
+        <HowItWorks />
+      </section>
+
+      <section id="why-venlo">
+        <FreeToUse />
+        <TrustSection />
+        <Testimonials />
+      </section>
+
+      <section id="list">
+        <HostSection />
+      </section>
+
       <Footer />
     </main>
   )
