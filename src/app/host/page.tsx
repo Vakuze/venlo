@@ -3,6 +3,7 @@ import Link from 'next/link'
 import { CheckCircle } from 'lucide-react'
 import { Navbar } from '@/components/navbar'
 import { createClient } from '@/lib/supabase/server'
+import { VenueStatusBadge } from '@/components/venue-status-badge'
 
 export default async function HostDashboardPage({
   searchParams,
@@ -27,8 +28,9 @@ export default async function HostDashboardPage({
   // Fetch real venue stats
   const { data: venues } = await supabase
     .from('venues')
-    .select('id, status')
+    .select('id, name, status')
     .eq('owner_id', user.id)
+    .order('created_at', { ascending: false })
 
   const activeCount = venues?.filter(v => v.status === 'active').length ?? 0
   const pendingCount = venues?.filter(v => v.status === 'pending_review').length ?? 0
@@ -110,20 +112,14 @@ export default async function HostDashboardPage({
               </div>
               <div className="divide-y divide-gray-100">
                 {venues?.map(v => (
-                  <div key={v.id} className="px-6 py-4 flex items-center justify-between">
-                    <span className="text-sm text-gray-700 font-medium">{v.id}</span>
-                    <span className={`text-xs font-medium px-2.5 py-1 rounded-full ${
-                      v.status === 'active'
-                        ? 'bg-green-100 text-green-700'
-                        : v.status === 'pending_review'
-                        ? 'bg-yellow-100 text-yellow-700'
-                        : v.status === 'draft'
-                        ? 'bg-gray-100 text-gray-600'
-                        : 'bg-red-100 text-red-700'
-                    }`}>
-                      {v.status.replace('_', ' ')}
-                    </span>
-                  </div>
+                  <Link
+                    key={v.id}
+                    href={`/host/venues/${v.id}`}
+                    className="px-6 py-4 flex items-center justify-between hover:bg-gray-50 transition-colors"
+                  >
+                    <span className="text-sm text-gray-700 font-medium">{v.name}</span>
+                    <VenueStatusBadge status={v.status} />
+                  </Link>
                 ))}
               </div>
             </div>

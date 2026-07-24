@@ -1,7 +1,8 @@
 // ─── Enums ───────────────────────────────────────────────────────────────────
 
 export type UserRole = 'customer' | 'owner' | 'admin'
-export type VenueStatus = 'draft' | 'pending_review' | 'active' | 'inactive' | 'rejected'
+export type VenueStatus = 'draft' | 'pending_review' | 'active' | 'inactive' | 'rejected' | 'changes_requested'
+export type VenueModerationAction = 'submitted' | 'approved' | 'changes_requested' | 'rejected' | 'resubmitted'
 export type VenueType = 'indoor' | 'outdoor' | 'both'
 export type CancellationPolicy = 'flexible' | 'moderate' | 'strict'
 export type PricingType = 'hourly' | 'daily' | 'half_day' | 'custom'
@@ -17,6 +18,7 @@ export type NotificationType =
   | 'review_received'
   | 'listing_approved'
   | 'listing_rejected'
+  | 'changes_requested'
 
 // ─── Core entities ────────────────────────────────────────────────────────────
 
@@ -52,6 +54,11 @@ export interface Venue {
   max_booking_hours: number | null
   min_notice_hours: number
   max_advance_days: number
+  approved_at: string | null
+  approved_by: string | null
+  rejection_reason: string | null
+  submitted_at: string | null
+  last_reviewed_at: string | null
   created_at: string
   updated_at: string
 }
@@ -201,6 +208,26 @@ export interface Message {
   sender_id: string
   content: string
   read_at: string | null
+  created_at: string
+}
+
+// Admin <-> venue owner moderation thread (distinct from the customer-facing
+// Conversation/Message above — one thread per venue, no booking involved).
+export interface VenueMessage {
+  id: string
+  venue_id: string
+  sender_id: string
+  message: string
+  read_at: string | null
+  created_at: string
+}
+
+export interface VenueModerationEvent {
+  id: string
+  venue_id: string
+  actor_id: string | null
+  action: VenueModerationAction
+  message: string | null
   created_at: string
 }
 
